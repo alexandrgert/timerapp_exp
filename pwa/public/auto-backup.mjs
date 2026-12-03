@@ -40,6 +40,7 @@ export function createBackupLog(scope=location.pathname){
  async function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open('tasktimer-backup-log:'+scope,1);r.onupgradeneeded=()=>{const store=r.result.createObjectStore('events',{keyPath:'id',autoIncrement:true});store.createIndex('at','at');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
  async function transaction(mode,action){const db=await open();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('events',mode);let value;action(tx.objectStore('events'),v=>value=v);tx.oncomplete=()=>resolve(value);tx.onabort=()=>reject(tx.error||new Error('Журнал недоступен.'));tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
  return {
+ clear(){return transaction('readwrite',store=>{store.clear();});},
  async append(event){
  if(!Number.isFinite(event.at)||!['manual','auto'].includes(event.kind)||!['downloads','folder','server'].includes(event.destination)||!['download','saved','error'].includes(event.status)||typeof event.name!=='string'||typeof event.location!=='string')throw new Error('Некорректная запись журнала.');
  // Only allowlisted metadata; no task contents, tokens, handles or full server responses.
@@ -74,6 +75,7 @@ export function installAutoBackup({exportData,download,saveServer,serverTarget,r
  const recordDownload=name=>record({at:Date.now(),kind:'manual',destination:'downloads',status:'download',name,location:locationFor({destination:'downloads'},name)});
  const date=new Date(),today=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');$('backup-log-from').value=today;$('backup-log-to').value=today;
  $('backup-log-open').addEventListener('click',()=>{$('backup-log-mode').value='recent';$('backup-log-dialog').showModal();void renderLog();});
+ $('backup-log-clear').addEventListener('click',async()=>{if(!globalThis.confirm('Очистить весь журнал на этом устройстве, за все даты? Файлы резервных копий и задачи останутся.'))return;const button=$('backup-log-clear');button.disabled=true;try{await history.clear();await renderLog();logChannel?.postMessage('changed');}catch{logStatus('Не удалось очистить журнал. Попробуйте ещё раз.');}finally{button.disabled=false;}});
  for(const id of ['backup-log-mode','backup-log-from','backup-log-to'])$(id).addEventListener('change',()=>void renderLog());
  if(logChannel)logChannel.onmessage=()=>void refreshHistory();
 
