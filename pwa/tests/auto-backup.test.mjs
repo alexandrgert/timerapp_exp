@@ -22,3 +22,8 @@ test('pending picker defers due backups including lock waits and does not acknow
  await scheduler.tick();assert.equal(calls,0);paused=false;await scheduler.tick();assert.equal(calls,1);assert.equal(config.lastAt,undefined);assert.deepEqual(status,[]);defer=false;await scheduler.tick();assert.equal(config.lastAt,60000);
  const waiting=createBackupScheduler({read:()=>({...config,nextAt:0}),write:()=>assert.fail('must not acknowledge'),now:()=>60000,paused:()=>paused,lock:async fn=>{paused=true;await fn();},save:()=>assert.fail('must not save while picker open')});await waiting.tick();
 });
+test('journal ranges cover rolling 24 hours or inclusive local calendar dates and reject reversed or invalid days',async()=>{
+ const{backupLogRange}=await import('../public/auto-backup.mjs');const now=Date.now();assert.deepEqual(backupLogRange('recent','','',now),{from:now-86400000,to:now+1});
+ const range=backupLogRange('period','2026-12-01','2026-12-03');assert.equal(range.from,new Date('2026-12-01T00:00:00').getTime());assert.equal(range.to,new Date('2026-12-04T00:00:00').getTime());assert.deepEqual(backupLogRange('date','2026-12-03',''),{from:new Date('2026-12-03T00:00:00').getTime(),to:range.to});
+ for(const args of [['date','',''],['date','2026-02-30',''],['period','2026-12-03','2026-12-01']])assert.throws(()=>backupLogRange(...args));
+});
