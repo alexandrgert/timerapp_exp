@@ -38,3 +38,5 @@
 #sync-conflicts .conflict-choice{display:block;width:100%;white-space:pre-line;text-align:left;overflow-wrap:anywhere;margin:8px 0}
 
 #completed-filters{margin:12px 0}.tabs{flex-wrap:wrap}@media(max-width:680px){.tabs{gap:8px}.tab{font-size:12px}#completed-filters{gap:10px}}
+
+#backup-log-dialog{width:min(980px,calc(100vw - 24px))}#backup-auto-last{overflow-wrap:anywhere}.backup-log-scroll{overflow:auto;max-height:50vh}.backup-log-table{width:100%;min-width:620px;border-collapse:collapse;font-size:12px}.backup-log-table th,.backup-log-table td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.backup-log-table th{background:#f1f5ee}.backup-log-saved{background:#f0f7ed}.backup-log-download{background:#fffaf0}.backup-log-error{background:#fff0ee}#backup-log-dialog [hidden]{display:none}
